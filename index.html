@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 // NEW YEAR PROTOCOL</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Silkscreen (Pixel Display) & JetBrains Mono (Crisp Monospace) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        pixel: ['"Silkscreen"', 'monospace'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0b0d17',
+                        panel: '#121526',
+                        ink: '#f4f4f8',
+                        cyan: '#00f0ff',
+                        magenta: '#ff2a85',
+                        gold: '#ffd500',
+                        violet: '#5d60d6',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Reset & Geometric Grid Background */
+        * {
+            border-radius: 0px !important;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b0d17;
+            color: #f4f4f8;
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100svh;
+            margin: 0;
+            padding: 0;
+            touch-action: pan-y;
+        }
+
+        /* Crisp Faint Geometric Grid Overlay */
+        .geo-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(93, 96, 214, 0.11) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(93, 96, 214, 0.11) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        /* Fullscreen Canvas for Pixel Stars & Square Fireworks */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            image-rendering: pixelated;
+        }
+
+        /* Pixelated Geometric Frame */
+        .pixel-frame {
+            background-color: rgba(18, 21, 38, 0.94);
+            border: 3px solid #f4f4f8;
+            box-shadow: 6px 6px 0px #5d60d6;
+        }
+
+        .pixel-frame-gold {
+            background-color: rgba(18, 21, 38, 0.94);
+            border: 3px solid #ffd500;
+            box-shadow: 6px 6px 0px #ff2a85;
+        }
+
+        .pixel-frame-cyan {
+            background-color: rgba(18, 21, 38, 0.94);
+            border: 3px solid #00f0ff;
+            box-shadow: 6px 6px 0px #5d60d6;
+        }
+
+        /* Chunky Pixel Buttons with Hard Press Shift */
+        .pixel-btn {
+            font-family: 'Silkscreen', monospace;
+            border: 3px solid #f4f4f8;
+            box-shadow: 4px 4px 0px #f4f4f8;
+            transition: transform 0.08s steps(2), box-shadow 0.08s steps(2), background-color 0.1s;
+            cursor: pointer;
+        }
+        .pixel-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #f4f4f8;
+        }
+        .pixel-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #f4f4f8;
+        }
+
+        .pixel-btn-cyan {
+            background-color: #00f0ff;
+            color: #0b0d17;
+            border-color: #f4f4f8;
+            box-shadow: 4px 4px 0px #ff2a85;
+        }
+        .pixel-btn-cyan:hover {
+            box-shadow: 5px 5px 0px #ff2a85;
+        }
+        .pixel-btn-cyan:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #ff2a85;
+        }
+
+        .pixel-btn-magenta {
+            background-color: #ff2a85;
+            color: #f4f4f8;
+            border-color: #f4f4f8;
+            box-shadow: 4px 4px 0px #ffd500;
+        }
+        .pixel-btn-magenta:hover {
+            box-shadow: 5px 5px 0px #ffd500;
+        }
+        .pixel-btn-magenta:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #ffd500;
+        }
+
+        /* Sharp Text Input */
+        .pixel-input {
+            background-color: #0b0d17;
+            border: 3px solid #5d60d6;
+            color: #f4f4f8;
+            box-shadow: inset 3px 3px 0px rgba(0, 0, 0, 0.5);
+        }
+        .pixel-input:focus {
+            outline: none;
+            border-color: #00f0ff;
+            box-shadow: 4px 4px 0px #00f0ff;
+        }
+
+        /* Moving Pixel Geometric Target */
+        #target-dot {
+            position: fixed;
+            width: 72px;
+            height: 72px;
+            z-index: 10;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+            transform: translate(-50%, -50%);
+            background-color: #ff2a85;
+            border: 4px solid #f4f4f8;
+            box-shadow: 0 0 0 4px #00f0ff, 6px 6px 0px 2px #ffd500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: pixelPulse 0.7s steps(2) infinite;
+        }
+
+        #target-dot.is-active {
+            display: flex;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes pixelPulse {
+            0% {
+                background-color: #ff2a85;
+                box-shadow: 0 0 0 3px #00f0ff, 5px 5px 0px 2px #ffd500;
+            }
+            50% {
+                background-color: #ffd500;
+                box-shadow: 0 0 0 5px #ff2a85, 6px 6px 0px 2px #00f0ff;
+            }
+        }
+
+        /* Countdown Step Pop */
+        @keyframes stepPop {
+            0% { transform: scale(1.35); color: #ffd500; }
+            50% { transform: scale(0.95); color: #00f0ff; }
+            100% { transform: scale(1); color: #f4f4f8; }
+        }
+        .countdown-step {
+            animation: stepPop 0.35s steps(3) forwards;
+        }
+
+        /* Name Letter-by-Letter Pop */
+        @keyframes letterPop {
+            0% { transform: scale(0.2) translateY(18px); opacity: 0; color: #00f0ff; }
+            60% { transform: scale(1.25) translateY(-4px); opacity: 1; color: #ffd500; }
+            100% { transform: scale(1) translateY(0); opacity: 1; color: #f4f4f8; }
+        }
+        .letter-pop {
+            display: inline-block;
+            animation: letterPop 0.22s steps(3) forwards;
+        }
+
+        /* Pixelated Blur-Out Transition */
+        @keyframes pixelBlurOut {
+            0% { filter: blur(0px) contrast(1); transform: scale(1); opacity: 1; letter-spacing: 0.08em; }
+            40% { filter: blur(4px) contrast(2.2); transform: scale(1.12); opacity: 0.85; letter-spacing: 0.22em; }
+            100% { filter: blur(18px) contrast(3.5); transform: scale(1.35); opacity: 0; letter-spacing: 0.4em; }
+        }
+        .pixel-blur-out {
+            animation: pixelBlurOut 0.6s steps(6) forwards;
+        }
+
+        /* R - I - C - K Big Flash Letter */
+        @keyframes rickFlash {
+            0% { transform: scale(0.4); filter: blur(12px) contrast(3); opacity: 0; color: #00f0ff; }
+            35% { transform: scale(1.15); filter: blur(0px) contrast(1); opacity: 1; color: #ffd500; }
+            80% { transform: scale(1); filter: blur(0px) contrast(1); opacity: 1; color: #ff2a85; }
+            100% { transform: scale(1.25); filter: blur(8px) contrast(2.5); opacity: 0; color: #f4f4f8; }
+        }
+        .rick-flash {
+            animation: rickFlash 0.52s steps(6) forwards;
+        }
+
+
+        .quiz-choice {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 66px;
+            text-align: left;
+            line-height: 1.5;
+        }
+        .choice-index {
+            display: inline-flex;
+            flex: 0 0 25px;
+            height: 25px;
+            align-items: center;
+            justify-content: center;
+            color: #00f0ff;
+            border: 1px solid #00f0ff;
+            font-family: 'Silkscreen', monospace;
+            font-size: 10px;
+        }
+        .quiz-choice:hover .choice-index { color: #0b0d17; border-color: #0b0d17; }
+        #quiz-question { text-wrap: balance; }
+        .message-recap {
+            display: block;
+            margin-top: 15px;
+            padding: 11px;
+            border: 1px solid rgba(0,240,255,.55);
+            color: #00f0ff;
+            font-size: .82em;
+        }
+        .message-closing {
+            display: block;
+            margin-top: 15px;
+            color: #ffd500;
+        }
+        .target-instruction { box-shadow: 4px 4px 0 #ff2a85; animation: instructionPulse 1.4s steps(2) infinite; }
+        @keyframes instructionPulse {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        #ticker { pointer-events:none; }
+        @media (max-width: 520px) {
+            #ticker { top: 8px; left: 8px; }
+            #mute-btn { top: 7px; right: 7px; }
+            main { padding-top: 52px !important; }
+        }
+
+
+        /* Final touch-screen pass */
+        html { min-height: 100%; }
+        button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        #target-dot { width: 72px; height: 72px; }
+        .screen {
+            max-height: calc(100svh - 88px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        #screen-greeting button { min-height: 44px; pointer-events: auto; }
+        @media (max-width: 640px) {
+            body { align-items: flex-start; }
+            main { min-height: 100svh; padding: 56px 12px 22px !important; }
+            .screen { max-height: none; padding: 20px 16px !important; }
+            #user-name-input, #name-form button { min-height: 48px; font-size: 14px; }
+            .quiz-choice { min-height: 58px; }
+        }
+        @media (max-height: 620px) and (orientation: landscape) {
+            body { align-items: flex-start; }
+            main { padding-top: 48px !important; padding-bottom: 16px !important; }
+            .screen { max-height: none; }
+        }
+
+        /* Screen visibility */
+        .screen {
+            transition: opacity 0.25s steps(4);
+        }
+        .screen-hidden {
+            display: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center relative select-none">
+
+    <!-- Subtle Geometric Grid Overlay -->
+    <div class="geo-grid"></div>
+
+    <!-- Fullscreen Pixel Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Top-Right Crisp Sound Toggle -->
+    <button id="mute-btn" class="fixed top-4 right-4 z-50 pixel-btn bg-panel text-ink px-3 py-2 text-xs sm:text-sm tracking-wide">
+        SFX: ON
+    </button>
+
+    <div id="ticker" class="fixed top-4 left-4 z-40 max-w-[72vw] text-[9px] sm:text-[10px] text-cyan/75 tracking-wider font-mono">YEAR-END SYSTEM // CONNECTING TO REALITY...</div>
+
+    <!-- Main Centered Stage -->
+    <main class="relative z-20 w-full max-w-2xl px-4 py-8 flex flex-col items-center justify-center">
+
+        <!-- 1. ENTRY SCREEN -->
+        <section id="screen-entry" class="screen w-full pixel-frame p-6 sm:p-10 text-center">
+            <!-- Pixel Badge -->
+            <div class="inline-block bg-gold text-obsidian font-pixel font-bold text-xs sm:text-sm px-3 py-1 mb-5 border-2 border-ink shadow-[3px_3px_0px_#ff2a85]">
+                [ 2027 ]
+            </div>
+
+            <h1 class="font-pixel text-2xl sm:text-4xl font-bold text-ink tracking-wider leading-snug mb-3">
+                ONE LAST LOGIN<br>
+                <span class="text-cyan">BEFORE 2027.</span>
+            </h1>
+
+            <p class="text-xs sm:text-sm text-ink/80 max-w-md mx-auto mb-8 leading-relaxed">
+                The year is almost over. Enter your name to access your end-of-year debrief. There will be questions. There will be consequences. Probably confetti.
+            </p>
+
+            <form id="name-form" class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+                <input
+                    type="text"
+                    id="user-name-input"
+                    placeholder="YOUR NAME GOES HERE..."
+                    maxlength="24"
+                    autocomplete="off"
+                    class="pixel-input flex-1 px-4 py-3 text-sm uppercase tracking-wider text-center sm:text-left"
+                />
+                <button
+                    type="submit"
+                    class="pixel-btn pixel-btn-cyan px-5 py-3 text-xs sm:text-sm font-bold whitespace-nowrap"
+                >
+                    ENTER 2027 &gt;&gt;
+                </button>
+            </form>
+
+            <p class="text-[10px] text-cyan/70 mt-4 tracking-wide">STEP 01 / ENTER YOUR NAME TO BEGIN THE YEAR-END DEBRIEF</p>
+            <p id="input-error" class="font-pixel text-magenta text-xs mt-3 h-4 opacity-0">
+                ! ERROR: NAME REQUIRED !
+            </p>
+        </section>
+
+        <!-- 1.5. QUICK PERSONALIZATION QUIZ (Gender + 4 Questions) -->
+        <section id="screen-quiz" class="screen screen-hidden w-full pixel-frame p-6 sm:p-9 text-center">
+            <div class="flex items-center justify-between mb-4">
+                <span id="quiz-progress-label" class="font-pixel text-[11px] sm:text-xs text-cyan">
+                    Q1 / 5
+                </span>
+                <span class="font-pixel text-[11px] text-gold">
+                    [ CALIBRATING 2027 ]
+                </span>
+            </div>
+
+            <!-- Pixel Progress Bar -->
+            <div class="w-full h-3 bg-obsidian border-2 border-ink mb-6 p-0.5">
+                <div id="quiz-progress-bar" class="h-full bg-cyan transition-all duration-150" style="width: 20%;"></div>
+            </div>
+
+            <h2 id="quiz-question" class="font-pixel text-lg sm:text-2xl font-bold text-ink mb-6 leading-snug">
+                SELECT YOUR GENDER:
+            </h2>
+
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto">
+                <!-- Buttons injected dynamically -->
+            </div>
+        </section>
+
+        <!-- 2. PERSONALIZED GREETING & MOVING TARGET PROMPT -->
+        <section id="screen-greeting" class="screen screen-hidden w-full pixel-frame-cyan p-6 sm:p-9 text-center pointer-events-none">
+            <div class="inline-block bg-magenta text-ink font-pixel text-[11px] px-2.5 py-1 mb-4 border-2 border-ink">
+                FINAL TASK / ONE LAST SIDE QUEST
+            </div>
+
+            <h2 id="greeting-heading" class="font-pixel text-xl sm:text-3xl font-bold text-gold mb-4 leading-snug">
+                THE NEXT CHAPTER IS YOURS.
+            </h2>
+
+            <p id="greeting-body" class="text-xs sm:text-sm text-ink/90 leading-relaxed max-w-lg mx-auto mb-6">
+                Wishing you a crisp, high-score year packed with bold wins, great health, fresh adventures, and zero bugs. You earned an awesome 2027!
+            </p>
+
+            <div class="inline-block bg-obsidian border-2 border-cyan px-4 py-3 text-cyan font-pixel text-xs sm:text-sm">
+                &gt; CATCH THE FLYING BUTTON TO CONTINUE &lt;
+                <span class="block mt-2 text-[9px] text-ink/65 font-mono">It moves. Obviously. Tap it when you can.</span>
+            </div>
+            <div class="mt-4 pointer-events-auto">
+                <button id="copy-greeting-btn" type="button" class="pixel-btn bg-panel text-cyan border-cyan px-3 py-2 text-[10px] sm:text-xs">
+                    COPY MY 2027 MESSAGE
+                </button>
+                <p id="copy-greeting-status" aria-live="polite" class="mt-2 min-h-[14px] text-[9px] text-gold font-mono"></p>
+            </div>
+        </section>
+
+        <!-- 3. FIREWORKS + 10-SECOND COUNTDOWN -->
+        <section id="screen-countdown" class="screen screen-hidden w-full max-w-md pixel-frame-gold p-6 sm:p-10 text-center pointer-events-none">
+            <p id="caught-heading" class="font-pixel text-xs sm:text-sm text-cyan mb-2">
+                TARGET CAPTURED!
+            </p>
+            <p class="text-xs text-ink/80 mb-5">
+                THE YEAR CHANGES IN...
+            </p>
+
+            <!-- Geometric Countdown Box -->
+            <div class="mx-auto w-36 h-36 sm:w-44 sm:h-44 bg-obsidian border-4 border-ink shadow-[6px_6px_0px_#00f0ff] flex items-center justify-center mb-5">
+                <span id="countdown-number" class="font-pixel text-6xl sm:text-7xl font-bold text-gold">
+                    10
+                </span>
+            </div>
+
+            <p class="font-pixel text-[11px] text-magenta tracking-wider">
+                [ STAY RIGHT HERE. THE PAYOFF IS COMING. ]
+            </p>
+        </section>
+
+        <!-- 3.5. NAME -> PIXEL BLUR -> R I C K TRANSITION -->
+        <section id="screen-reveal-text" class="screen screen-hidden w-full text-center pointer-events-none flex flex-col items-center justify-center min-h-[240px] gap-4">
+            <p id="reveal-subtitle" class="font-pixel text-sm sm:text-xl text-cyan tracking-widest uppercase">
+                IDENTITY CONFIRMED. CONSEQUENCES PENDING.
+            </p>
+            <div id="reveal-text-display" class="font-pixel font-bold text-4xl sm:text-6xl md:text-7xl tracking-wider text-ink leading-tight break-words max-w-full px-2"></div>
+        </section>
+
+        <!-- 4. RICKROLL REVEAL (rickroll.mp4) -->
+        <section id="screen-rickroll" class="screen screen-hidden fixed inset-0 z-[100] bg-black w-screen h-screen flex items-center justify-center p-0 m-0">
+            <video
+                id="rickrollVideo"
+                src="rickroll.mp4"
+                autoplay
+                playsinline
+                loop
+                class="w-full h-full object-contain bg-black"
+            ></video>
+        </section>
+
+    </main>
+
+    <!-- Moving Pixel Geometric Target (Square with inner pixel diamond) -->
+    <div id="target-dot" class="hidden" style="display: none;" role="button" aria-label="Catch the moving pixel target" title="CATCH ME IF YOU CAN">
+        <div class="w-4 h-4 bg-ink border-2 border-obsidian pointer-events-none"></div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           STATE & DOM REFERENCES
+        ========================================================================= */
+        const state = {
+            userName: '',
+            phase: 'entry', // 'entry' | 'quiz' | 'greeting' | 'countdown' | 'rickroll'
+            isMuted: false,
+            fireworksActive: false,
+            countdownValue: 10,
+            countdownTimer: null,
+            fireworkInterval: null,
+            dotAnimId: null,
+            quizIndex: 0,
+            answers: {
+                year: '',
+                plot: '',
+                leave: '',
+                want: '',
+                promise: ''
+            }
+        };
+
+        const quizQuestions = [
+            {
+                key: 'year',
+                question: 'LET THE RECORD SHOW: HOW WAS 2026?',
+                options: [
+                    'A good year. I have receipts.',
+                    'Character development, against my will.',
+                    'A beautifully managed series of avoidable incidents.',
+                    'Ask me again after I have processed it.'
+                ]
+            },
+            {
+                key: 'plot',
+                question: 'WHAT WAS YOUR BIGGEST PLOT TWIST?',
+                options: [
+                    'Something actually worked out.',
+                    'People. Always people.',
+                    'I became the person I needed.',
+                    'The plot is still buffering.'
+                ]
+            },
+            {
+                key: 'leave',
+                question: 'WHAT IS NOT GETTING A SEAT IN 2027?',
+                options: [
+                    'Overthinking things I cannot control.',
+                    'Saying yes when I mean no.',
+                    'Putting everything off until “later”.',
+                    'That one incident. You know the one.'
+                ]
+            },
+            {
+                key: 'want',
+                question: 'WHAT WOULD MAKE 2027 A GOOD YEAR?',
+                options: [
+                    'More peace. Less unnecessary plot.',
+                    'Doing things I will remember.',
+                    'People who show up and mean it.',
+                    'A little luck would not hurt, honestly.'
+                ]
+            },
+            {
+                key: 'promise',
+                question: 'FINAL QUESTION. WHAT IS THE PLAN?',
+                options: [
+                    'Try. Adjust. Try again.',
+                    'Stop waiting for the perfect moment.',
+                    'Make room for the good stuff.',
+                    'No grand plan. Just moving forward.'
+                ]
+            }
+        ];
+
+        const screens = {
+            entry: document.getElementById('screen-entry'),
+            quiz: document.getElementById('screen-quiz'),
+            greeting: document.getElementById('screen-greeting'),
+            countdown: document.getElementById('screen-countdown'),
+            revealText: document.getElementById('screen-reveal-text'),
+            rickroll: document.getElementById('screen-rickroll')
+        };
+
+        const nameForm = document.getElementById('name-form');
+        const nameInput = document.getElementById('user-name-input');
+        const inputError = document.getElementById('input-error');
+        const targetDot = document.getElementById('target-dot');
+        const muteBtn = document.getElementById('mute-btn');
+        const rickrollVideo = document.getElementById('rickrollVideo');
+        const copyGreetingBtn = document.getElementById('copy-greeting-btn');
+        const copyGreetingStatus = document.getElementById('copy-greeting-status');
+        const ticker = document.getElementById('ticker');
+        const tickerLines = [
+            'YEAR-END SYSTEM // CHECKING YOUR VIBE (UNSCIENTIFIC)',
+            'ARCHIVING 2026 // SOME FILES WILL REMAIN UNOPENED',
+            '2027 PATCH NOTES // EXPECT UNEXPECTED CHARACTER DEVELOPMENT',
+            'REMINDER // YOU ARE ALLOWED TO START SMALL',
+            'SYSTEM // CONFETTI BUDGET APPROVED'
+        ];
+        let tickerIndex = 0;
+        setInterval(() => {
+            if (ticker && state.phase !== 'rickroll') {
+                tickerIndex = (tickerIndex + 1) % tickerLines.length;
+                ticker.textContent = tickerLines[tickerIndex];
+            }
+        }, 2600);
+
+        const quizProgressLabel = document.getElementById('quiz-progress-label');
+        const quizProgressBar = document.getElementById('quiz-progress-bar');
+        const quizQuestionEl = document.getElementById('quiz-question');
+        const quizOptionsEl = document.getElementById('quiz-options');
+
+        const greetingHeading = document.getElementById('greeting-heading');
+        const greetingBody = document.getElementById('greeting-body');
+        const caughtHeading = document.getElementById('caught-heading');
+        const countdownNumber = document.getElementById('countdown-number');
+        const revealSubtitleEl = document.getElementById('reveal-subtitle');
+        const revealTextEl = document.getElementById('reveal-text-display');
+
+        /* =========================================================================
+           WEB AUDIO API: RETRO CHIPTUNE SFX (No external files needed)
+        ========================================================================= */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTickSound(isFinal = false) {
+            if (state.isMuted || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(isFinal ? 880 : 440, audioCtx.currentTime);
+                if (isFinal) {
+                    osc.frequency.setValueAtTime(1174.66, audioCtx.currentTime + 0.08);
+                }
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isFinal ? 0.28 : 0.1));
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + (isFinal ? 0.3 : 0.11));
+            } catch (e) {}
+        }
+
+        function playBoomSound() {
+            if (state.isMuted || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(38, audioCtx.currentTime + 0.22);
+                gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.24);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+            } catch (e) {}
+        }
+
+        muteBtn.addEventListener('click', () => {
+            state.isMuted = !state.isMuted;
+            muteBtn.textContent = state.isMuted ? 'SFX: OFF' : 'SFX: ON';
+            muteBtn.classList.toggle('text-magenta', state.isMuted);
+            muteBtn.classList.toggle('text-ink', !state.isMuted);
+        });
+
+        /* =========================================================================
+           PIXELATED HTML5 CANVAS: STARS & SQUARE FIREWORKS
+        ========================================================================= */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        const stars = [];
+        const particles = [];
+        const palette = ['#00f0ff', '#ff2a85', '#ffd500', '#5d60d6', '#f4f4f8'];
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            ctx.imageSmoothingEnabled = false;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Populate crisp square pixel stars
+        for (let i = 0; i < 45; i++) {
+            stars.push({
+                x: Math.floor(Math.random() * width),
+                y: Math.floor(Math.random() * height),
+                size: Math.random() > 0.7 ? 4 : 2,
+                speedY: Math.random() * 0.35 + 0.1,
+                color: palette[Math.floor(Math.random() * palette.length)],
+                alpha: Math.random() * 0.5 + 0.15
+            });
+        }
+
+        // Launch a crisp pixelated square firework burst
+        function createPixelFirework(x, y) {
+            const count = 42 + Math.floor(Math.random() * 24);
+            const primary = palette[Math.floor(Math.random() * palette.length)];
+            const secondary = palette[Math.floor(Math.random() * palette.length)];
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+                const speed = Math.random() * 6.5 + 2.2;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: Math.random() > 0.3 ? primary : secondary,
+                    alpha: 1,
+                    decay: Math.random() * 0.016 + 0.012,
+                    size: Math.random() > 0.4 ? 6 : 4 // crisp square pixels
+                });
+            }
+            playBoomSound();
+        }
+
+        function animateCanvas() {
+            // Faint crisp trail during fireworks, clean clear otherwise
+            if (state.fireworksActive) {
+                ctx.fillStyle = 'rgba(11, 13, 23, 0.25)';
+                ctx.fillRect(0, 0, width, height);
+            } else {
+                ctx.clearRect(0, 0, width, height);
+            }
+
+            // Draw square background stars
+            for (const s of stars) {
+                s.y -= s.speedY;
+                if (s.y < -6) {
+                    s.y = height + 6;
+                    s.x = Math.floor(Math.random() * width);
+                }
+                ctx.globalAlpha = s.alpha;
+                ctx.fillStyle = s.color;
+                ctx.fillRect(Math.floor(s.x), Math.floor(s.y), s.size, s.size);
+            }
+            ctx.globalAlpha = 1;
+
+            // Update & draw square firework particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vx *= 0.97;
+                p.vy *= 0.97;
+                p.vy += 0.09; // gravity
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                // Snap coordinates to integer pixels for sharp retro look
+                ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            }
+            ctx.globalAlpha = 1;
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        /* =========================================================================
+           MOVING PIXEL TARGET LOGIC
+        ========================================================================= */
+        const dotPos = {
+            x: width / 2,
+            y: height * 0.72,
+            vx: 3,
+            vy: 2.4
+        };
+
+        function resetDotPosition() {
+            const pad = Math.max(52, targetDot.offsetWidth / 2 + 8);
+            const card = document.getElementById('screen-greeting').getBoundingClientRect();
+            const gap = pad + 12;
+
+            // Pick the roomiest area outside the greeting panel for the first appearance.
+            const areas = [
+                { x1: pad, x2: card.left - gap, y1: pad, y2: height - pad },
+                { x1: card.right + gap, x2: width - pad, y1: pad, y2: height - pad },
+                { x1: pad, x2: width - pad, y1: pad, y2: card.top - gap },
+                { x1: pad, x2: width - pad, y1: card.bottom + gap, y2: height - pad }
+            ].map(a => ({
+                ...a,
+                area: Math.max(0, a.x2 - a.x1) * Math.max(0, a.y2 - a.y1)
+            })).filter(a => a.x2 > a.x1 && a.y2 > a.y1)
+              .sort((a, b) => b.area - a.area);
+
+            if (areas.length) {
+                const a = areas[0];
+                dotPos.x = a.x1 + Math.random() * (a.x2 - a.x1);
+                dotPos.y = a.y1 + Math.random() * (a.y2 - a.y1);
+            } else {
+                // Very short screens may leave no clear outside space; use a safe screen edge.
+                dotPos.x = width / 2;
+                dotPos.y = Math.max(pad, height - pad - 8);
+            }
+
+            const speed = Math.min(width, height) < 600 ? 2.8 : 3.8;
+            const angle = Math.random() * Math.PI * 2;
+            dotPos.vx = Math.cos(angle) * speed;
+            dotPos.vy = Math.sin(angle) * speed;
+        }
+
+        function updateDotPosition() {
+            dotPos.x += dotPos.vx;
+            dotPos.y += dotPos.vy;
+
+            const pad = Math.max(48, targetDot.offsetWidth / 2 + 8);
+            if (dotPos.x <= pad || dotPos.x >= width - pad) {
+                dotPos.vx *= -1;
+                dotPos.x = Math.max(pad, Math.min(width - pad, dotPos.x));
+            }
+            if (dotPos.y <= pad || dotPos.y >= height - pad) {
+                dotPos.vy *= -1;
+                dotPos.y = Math.max(pad, Math.min(height - pad, dotPos.y));
+            }
+
+            targetDot.style.left = `${Math.round(dotPos.x)}px`;
+            targetDot.style.top = `${Math.round(dotPos.y)}px`;
+        }
+
+        function startDot() {
+            stopDot();
+            resetDotPosition();
+            targetDot.classList.remove('hidden');
+            targetDot.classList.add('is-active');
+            targetDot.style.display = 'flex';
+
+            function dotLoop() {
+                if (state.phase !== 'greeting') return;
+                updateDotPosition();
+                state.dotAnimId = requestAnimationFrame(dotLoop);
+            }
+            state.dotAnimId = requestAnimationFrame(dotLoop);
+        }
+
+        function stopDot() {
+            if (state.dotAnimId) {
+                cancelAnimationFrame(state.dotAnimId);
+                state.dotAnimId = null;
+            }
+            targetDot.classList.remove('is-active');
+            targetDot.classList.add('hidden');
+            targetDot.style.display = 'none';
+        }
+
+        function showScreen(screenKey) {
+            state.phase = screenKey;
+            Object.entries(screens).forEach(([key, el]) => {
+                if (key === screenKey) {
+                    el.classList.remove('screen-hidden');
+                } else {
+                    el.classList.add('screen-hidden');
+                }
+            });
+        }
+
+        // 1. Submit Name -> Start 5-Question Quiz
+        nameForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            initAudio();
+
+            const rawName = nameInput.value.trim();
+            if (!rawName) {
+                inputError.classList.remove('opacity-0');
+                nameInput.focus();
+                return;
+            }
+            inputError.classList.add('opacity-0');
+            state.userName = rawName.toUpperCase();
+
+            greetingHeading.textContent = `HAPPY NEW YEAR 2027, ${state.userName}!`;
+            caughtHeading.textContent = `BOOM! NICE CATCH, ${state.userName}!`;
+
+            state.quizIndex = 0;
+            renderQuizQuestion();
+            showScreen('quiz');
+            playTickSound(false);
+        });
+
+        function renderQuizQuestion() {
+            const current = quizQuestions[state.quizIndex];
+            const total = quizQuestions.length;
+            quizProgressLabel.textContent = `Q${state.quizIndex + 1} / ${total}`;
+            quizProgressBar.style.width = `${((state.quizIndex + 1) / total) * 100}%`;
+            quizQuestionEl.textContent = current.question;
+            quizOptionsEl.innerHTML = '';
+
+            current.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'pixel-btn quiz-choice bg-obsidian text-ink hover:bg-cyan hover:text-obsidian px-4 py-4 text-xs sm:text-sm font-bold';
+                btn.innerHTML = `<span class="choice-index">${String.fromCharCode(65 + current.options.indexOf(opt))}</span><span>${opt}</span>`;
+                btn.addEventListener('click', () => {
+                    initAudio();
+                    state.answers[current.key] = opt;
+                    playTickSound(false);
+
+                    state.quizIndex++;
+                    if (state.quizIndex < total) {
+                        renderQuizQuestion();
+                    } else {
+                        // Build a warm, answer-aware year-end message.
+                        greetingBody.innerHTML = '';
+                        const intro = document.createElement('span');
+                        intro.textContent = `Hey ${state.userName} — you made it through another whole year. Some parts were brilliant, some were messy, and some deserve to stay out of the group chat. Still, every bit of it brought you here.`;
+                        const recap = document.createElement('span');
+                        recap.className = 'message-recap';
+                        recap.textContent = `2026: “${state.answers.year}” · PLOT TWIST: “${state.answers.plot}”`;
+                        const middle = document.createElement('span');
+                        middle.style.display = 'block';
+                        middle.style.marginTop = '10px';
+                        middle.textContent = `Leave behind: ${state.answers.leave} · Make room for: ${state.answers.want}`;
+                        const closing = document.createElement('span');
+                        closing.className = 'message-closing';
+                        closing.textContent = `May 2027 bring you good people, unexpected laughs, a few brave decisions, and ordinary days worth remembering. You don't need your whole life figured out at midnight. Just keep going, and don't forget to enjoy it. Happy New Year, ${state.userName}.`;
+                        greetingBody.append(intro, recap, middle, closing);
+
+                        showScreen('greeting');
+                        startDot();
+                    }
+                });
+                quizOptionsEl.appendChild(btn);
+            });
+        }
+
+
+        // Copy the personalized greeting so visitors can share it.
+        copyGreetingBtn.addEventListener('click', async () => {
+            const message = `${greetingHeading.textContent}\n\n${greetingBody.innerText}`;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(message);
+                } else {
+                    const helper = document.createElement('textarea');
+                    helper.value = message;
+                    helper.style.position = 'fixed';
+                    helper.style.opacity = '0';
+                    document.body.appendChild(helper);
+                    helper.select();
+                    document.execCommand('copy');
+                    helper.remove();
+                }
+                copyGreetingStatus.textContent = "COPIED. GO MAKE SOMEONE'S DAY.";
+                copyGreetingBtn.textContent = 'MESSAGE COPIED ✓';
+            } catch (err) {
+                copyGreetingStatus.textContent = 'COPY BLOCKED BY THIS BROWSER.';
+            }
+        });
+
+        nameInput.addEventListener('input', () => {
+            inputError.classList.add('opacity-0');
+        });
+
+        // 2. Catch the Moving Target -> Fireworks + 10-Second Countdown
+        function handleDotCatch(e) {
+            if (state.phase !== 'greeting') return;
+            e.preventDefault();
+            initAudio();
+
+            stopDot();
+            state.fireworksActive = true;
+
+            // Immediate celebratory pixel bursts
+            createPixelFirework(dotPos.x, dotPos.y);
+            setTimeout(() => createPixelFirework(width * 0.25, height * 0.3), 250);
+            setTimeout(() => createPixelFirework(width * 0.75, height * 0.28), 500);
+
+            // Continuous bursts behind the countdown
+            state.fireworkInterval = setInterval(() => {
+                createPixelFirework(
+                    Math.random() * width * 0.8 + width * 0.1,
+                    Math.random() * height * 0.55 + height * 0.1
+                );
+            }, 850);
+
+            // Start 10-second countdown immediately
+            startCountdown();
+        }
+
+        targetDot.addEventListener('pointerdown', handleDotCatch);
+
+        // 3. 10-Second Countdown
+        function startCountdown() {
+            state.countdownValue = 10;
+            showScreen('countdown');
+            updateCountdownUI();
+            playTickSound(false);
+
+            state.countdownTimer = setInterval(() => {
+                state.countdownValue--;
+                if (state.countdownValue > 0) {
+                    updateCountdownUI();
+                    playTickSound(false);
+                } else {
+                    clearInterval(state.countdownTimer);
+                    state.countdownTimer = null;
+                    playTickSound(true);
+                    startNameToRickAnimation();
+                }
+            }, 1000);
+        }
+
+        function updateCountdownUI() {
+            countdownNumber.textContent = state.countdownValue;
+            countdownNumber.classList.remove('countdown-step');
+            void countdownNumber.offsetWidth; // trigger reflow for animation
+            countdownNumber.classList.add('countdown-step');
+        }
+
+        // 3.5. Name Alphabet-by-Alphabet -> Pixel Blur -> R -> I -> C -> K
+        function startNameToRickAnimation() {
+            showScreen('revealText');
+            revealSubtitleEl.classList.remove('hidden', 'pixel-blur-out');
+            revealTextEl.className = 'font-pixel font-bold text-4xl sm:text-6xl md:text-7xl tracking-wider text-ink leading-tight break-words max-w-full px-2';
+            revealTextEl.innerHTML = '';
+
+            const chars = Array.from(state.userName || 'FRIEND');
+            let idx = 0;
+
+            function typeNextLetter() {
+                if (idx < chars.length) {
+                    const span = document.createElement('span');
+                    span.className = 'letter-pop';
+                    span.textContent = chars[idx] === ' ' ? '\u00A0' : chars[idx];
+                    revealTextEl.appendChild(span);
+                    playTickSound(false);
+                    idx++;
+                    setTimeout(typeNextLetter, 150);
+                } else {
+                    // Hold full name briefly, then blur & pixelate away
+                    setTimeout(() => {
+                        revealSubtitleEl.classList.add('pixel-blur-out');
+                        revealTextEl.classList.add('pixel-blur-out');
+                        playBoomSound();
+                        setTimeout(flashRickLetters, 650);
+                    }, 600);
+                }
+            }
+
+            function flashRickLetters() {
+                const rickLetters = ['R', 'I', 'C', 'K'];
+                let rIdx = 0;
+
+                revealSubtitleEl.classList.add('hidden');
+
+                function showNextRick() {
+                    if (rIdx < rickLetters.length) {
+                        revealTextEl.className = 'font-pixel font-bold text-7xl sm:text-9xl tracking-widest';
+                        revealTextEl.textContent = rickLetters[rIdx];
+                        // Force reflow before re-adding animation class so every letter replays
+                        void revealTextEl.offsetWidth;
+                        revealTextEl.classList.add('rick-flash');
+                        createPixelFirework(
+                            width * (0.25 + rIdx * 0.16),
+                            height * 0.35
+                        );
+                        playTickSound(rIdx === rickLetters.length - 1);
+                        rIdx++;
+                        setTimeout(showNextRick, 550);
+                    } else {
+                        revealRickroll();
+                    }
+                }
+
+                showNextRick();
+            }
+
+            typeNextLetter();
+        }
+
+        // 4. Reveal Rickroll (Local rickroll.mp4 - Automatic Playback)
+        function revealRickroll() {
+            // Grand finale bursts
+            createPixelFirework(width * 0.2, height * 0.22);
+            createPixelFirework(width * 0.5, height * 0.18);
+            createPixelFirework(width * 0.8, height * 0.22);
+
+            if (state.fireworkInterval) {
+                clearInterval(state.fireworkInterval);
+                state.fireworkInterval = null;
+            }
+            setTimeout(() => { state.fireworksActive = false; }, 2400);
+
+            // Hide top-right SFX button so there are zero buttons on screen
+            muteBtn.classList.add('hidden');
+            showScreen('rickroll');
+
+            // Play video with sound in fullscreen
+            rickrollVideo.currentTime = 0;
+            rickrollVideo.muted = false;
+            rickrollVideo.volume = 1;
+
+            const playPromise = rickrollVideo.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {
+                    // Fallback: unlock audio/playback on any screen tap if browser blocks it
+                    const unlock = () => {
+                        rickrollVideo.muted = false;
+                        rickrollVideo.play().catch(() => {});
+                        document.removeEventListener('pointerdown', unlock);
+                    };
+                    document.addEventListener('pointerdown', unlock, { once: true });
+                });
+            }
+
+            // Request native browser fullscreen if permitted
+            const reqFs = rickrollVideo.requestFullscreen || rickrollVideo.webkitRequestFullscreen || rickrollVideo.msRequestFullscreen;
+            if (reqFs) {
+                try {
+                    const fsPromise = reqFs.call(rickrollVideo);
+                    if (fsPromise && typeof fsPromise.catch === 'function') {
+                        fsPromise.catch(() => {});
+                    }
+                } catch (e) {}
+            }
+        }
+
+        // Start animation loop on load
+        window.onload = function () {
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
