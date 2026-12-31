@@ -157,7 +157,7 @@
             position: fixed;
             width: 72px;
             height: 72px;
-            z-index: 80;
+            z-index: 200;
             cursor: pointer;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
@@ -335,14 +335,10 @@
             #screen-greeting .target-instruction span {
                 font-size: 8px;
             }
-            #screen-greeting #copy-greeting-btn {
-                min-height: 40px;
-                font-size: 9px;
-            }
             #user-name-input, #name-form button { min-height: 48px; font-size: 14px; }
             .quiz-choice { min-height: 58px; }
             #target-dot {
-                z-index: 80;
+                z-index: 200;
                 width: 64px;
                 height: 64px;
                 pointer-events: auto;
@@ -461,15 +457,10 @@
                 Wishing you a crisp, high-score year packed with bold wins, great health, fresh adventures, and zero bugs. You earned an awesome 2027!
             </p>
 
-            <div class="inline-block bg-obsidian border-2 border-cyan px-4 py-3 text-cyan font-pixel text-xs sm:text-sm">
-                &gt; CATCH THE FLYING BUTTON TO CONTINUE &lt;
-                <span class="block mt-2 text-[9px] text-ink/65 font-mono">It moves. Obviously. Tap it when you can.</span>
-            </div>
-            <div class="mt-4 pointer-events-auto">
-                <button id="copy-greeting-btn" type="button" class="pixel-btn bg-panel text-cyan border-cyan px-3 py-2 text-[10px] sm:text-xs">
-                    COPY MY 2027 MESSAGE
+            <div class="mt-4 pointer-events-auto flex flex-col items-center gap-2">
+                <button id="clear-greeting-btn" type="button" class="pixel-btn pixel-btn-cyan px-4 py-3 text-[10px] sm:text-xs">
+                    PRESS THIS BUTTON TO CONTINUE &gt;&gt;
                 </button>
-                <p id="copy-greeting-status" aria-live="polite" class="mt-2 min-h-[14px] text-[9px] text-gold font-mono"></p>
             </div>
         </section>
 
@@ -515,6 +506,11 @@
         </section>
 
     </main>
+
+    <div id="catch-hint" class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-[150] bg-obsidian border-2 border-cyan px-4 py-3 text-center text-cyan font-pixel text-xs sm:text-sm shadow-[4px_4px_0px_#ff2a85]">
+        CATCH THE MOVING BUTTON!
+        <span class="block mt-2 text-[9px] text-ink/70 font-mono">Tap it to trigger the countdown.</span>
+    </div>
 
     <!-- Moving Pixel Geometric Target (Square with inner pixel diamond) -->
     <div id="target-dot" class="hidden" style="display: none;" role="button" aria-label="Catch the moving pixel target" title="CATCH ME IF YOU CAN">
@@ -612,8 +608,8 @@
         const targetDot = document.getElementById('target-dot');
         const muteBtn = document.getElementById('mute-btn');
         const rickrollVideo = document.getElementById('rickrollVideo');
-        const copyGreetingBtn = document.getElementById('copy-greeting-btn');
-        const copyGreetingStatus = document.getElementById('copy-greeting-status');
+        const clearGreetingBtn = document.getElementById('clear-greeting-btn');
+        const catchHint = document.getElementById('catch-hint');
         const ticker = document.getElementById('ticker');
         const tickerLines = [
             'YEAR-END SYSTEM // CHECKING YOUR VIBE (UNSCIENTIFIC)',
@@ -968,7 +964,6 @@
                         greetingBody.append(intro, recap, middle, closing);
 
                         showScreen('greeting');
-                        startDot();
                     }
                 });
                 quizOptionsEl.appendChild(btn);
@@ -976,32 +971,16 @@
         }
 
 
-        // Copy the personalized greeting so visitors can share it.
-        copyGreetingBtn.addEventListener('click', async () => {
-            const message = `${greetingHeading.textContent}\n\n${greetingBody.innerText}`;
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(message);
-                } else {
-                    const helper = document.createElement('textarea');
-                    helper.value = message;
-                    helper.style.position = 'fixed';
-                    helper.style.opacity = '0';
-                    document.body.appendChild(helper);
-                    helper.select();
-                    document.execCommand('copy');
-                    helper.remove();
-                }
-                copyGreetingStatus.textContent = "COPIED. GO MAKE SOMEONE'S DAY.";
-                copyGreetingBtn.textContent = 'MESSAGE COPIED ✓';
-            } catch (err) {
-                copyGreetingStatus.textContent = 'COPY BLOCKED BY THIS BROWSER.';
-            }
+        // Clear the greeting panel so the moving target has the whole screen.
+        clearGreetingBtn.addEventListener('click', () => {
+            if (state.phase !== 'greeting') return;
+            const greetingScreen = document.getElementById('screen-greeting');
+            greetingScreen.classList.add('screen-hidden');
+            catchHint.classList.remove('hidden');
+            startDot();
+            playTickSound(true);
         });
 
-        nameInput.addEventListener('input', () => {
-            inputError.classList.add('opacity-0');
-        });
 
         // 2. Catch the Moving Target -> Fireworks + 10-Second Countdown
         function handleDotCatch(e) {
@@ -1010,6 +989,7 @@
             initAudio();
 
             stopDot();
+            catchHint.classList.add('hidden');
             state.fireworksActive = true;
 
             // Immediate celebratory pixel bursts
